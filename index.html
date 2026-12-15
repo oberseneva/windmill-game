@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вдохнуть жизнь в мельницу — ремонт rueda catalina</title>
+<style>
+:root{--ink:#392313;--paper:#f4dfb6;--gold:#e5ad4e;--dark:#24160e;--wood:#8b542b}
+*{box-sizing:border-box}body{margin:0;background:#21150e;color:var(--ink);font-family:Georgia,serif}
+header{height:auto;min-height:70px;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:linear-gradient(#55351e,#28170d);border-bottom:3px solid #a8753b;color:#f8e6c3}
+h1{font-size:clamp(19px,2vw,27px);margin:0}header small{display:block;color:#ddc49b;font-style:italic;margin-top:3px}
+.progress{width:min(300px,30vw);font-size:14px;text-align:center}.track{height:10px;border:1px solid #c29450;background:#160e09;border-radius:20px;overflow:hidden;margin-top:5px}.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#bd7928,#ffe09a);transition:width .3s}
+main{max-width:1600px;margin:14px auto;padding:0 14px;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(350px,.72fr);gap:14px}
+.sceneFrame{border:5px solid #87572d;border-radius:14px;overflow:hidden;box-shadow:0 12px 30px #0009;background:#3c2616;align-self:start}
+.scene{position:relative;width:100%;aspect-ratio:1672/941;background:url('upper-floor-workshop.png') center/100% 100% no-repeat}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.sceneTag{position:absolute;top:12px;left:14px;padding:8px 13px;border:2px solid #c0924f;border-radius:8px;background:#f6e5c7eF;font-weight:bold;box-shadow:0 3px 8px #0008;pointer-events:none}
+.side{display:flex;flex-direction:column;gap:11px}.panel{padding:14px;background:linear-gradient(145deg,#faebcb,#e5c58d);border:3px solid #a9783f;border-radius:13px;box-shadow:0 7px 17px #0008}
+.panel h2{font-size:clamp(20px,2vw,26px);margin:0 0 7px}.panel p{line-height:1.38;margin:5px 0 10px}.stepList{display:grid;gap:5px}.step{display:flex;align-items:center;gap:8px;border:1px solid #b68b53;background:#fff2d6a8;border-radius:7px;padding:6px 8px;font-size:14px}.step em{font-style:normal;width:21px;height:21px;display:grid;place-items:center;border-radius:50%;background:#855329;color:#fff4d8;flex:none}.step.active{background:#ffdf91;border:2px solid #b97c2e}.step.done{color:#78674d;text-decoration:line-through}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}.tool{min-height:78px;border:2px solid #70451f;background:linear-gradient(#986331,#5d3518);color:#fff0d0;border-radius:9px;padding:5px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:13px;cursor:pointer}.toolpic{display:block;width:72px;height:48px;background-image:url('tools-sprite.png');background-size:200% 200%;background-repeat:no-repeat;filter:drop-shadow(0 2px 2px #24130888)}.pic-chisel{background-position:0 0}.pic-brush{background-position:100% 0}.pic-plane{background-position:0 100%}.pic-mallet{background-position:100% 100%}.tool svg{width:53px;height:43px}.tool.selected{background:linear-gradient(#f4c35d,#b87927);color:#35200f;border-color:#fff0a9;box-shadow:0 0 0 3px #d9993c77}.tool:disabled{opacity:.35;cursor:not-allowed}
+.status{background:#432a17;color:#f8e6c1;padding:10px 12px;border-radius:8px;min-height:62px;line-height:1.35;margin-top:9px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.action{border:1px solid #74451e;border-radius:8px;background:linear-gradient(#a56c31,#613718);color:#fff0ce;padding:9px 12px;font:inherit;cursor:pointer}.action:disabled{opacity:.35;cursor:not-allowed}.note{font-size:13px;color:#70502d;margin-top:7px}.spec{font-size:13px;color:#654627;line-height:1.4}.pill{display:inline-block;background:#7d4c24;color:#fff0ce;border-radius:20px;padding:3px 8px;font-size:12px;margin:2px}
+@media(max-width:950px){main{grid-template-columns:1fr}.side{order:2}.progress{width:180px}}@media(max-width:560px){header{flex-wrap:wrap}.progress{width:100%;order:3}.tools{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+<header>
+ <div><h1>Вдохнуть жизнь в мельницу</h1><small>Кастилия — Ла-Манча · Moledero · реставрация передачи</small></div>
+ <div class="progress">Ремонт большого зубчатого колеса <b id="counter">0 / 6</b><div class="track"><i id="bar"></i></div></div>
+ <div><b>RUEDA CATALINA</b><br><small>Учебная мастерская</small></div>
+</header>
+<main>
+ <section class="sceneFrame"><div class="scene"><div class="sceneTag">Верхний этаж · Moledero</div><canvas id="game" width="1672" height="941" aria-label="Интерактивная мастерская мельника"></canvas></div></section>
+ <aside class="side">
+  <section class="panel">
+   <h2 id="title">1. Осмотр большого колеса</h2>
+   <p id="desc">Найди повреждённый деревянный зуб на большом колесе. Нажми на золотую отметку на ободе, чтобы рассмотреть скол.</p>
+   <div class="stepList" id="steps"></div>
+   <div class="tools" id="tools"></div>
+   <div class="status" id="status" aria-live="polite">Начни с осмотра: нажми на повреждённый зуб, отмеченный золотым контуром на колесе.</div>
+   <div class="actions"><button class="action" id="primary">Осмотреть зуб</button><button class="action" id="reset">Начать заново</button></div>
+   <div class="note" id="hint">Инструмент выбирается справа. Рабочее действие выполняется непосредственно на сцене мышью.</div>
+  </section>
+  <section class="panel">
+   <h2>Что важно знать о механизме</h2>
+   <p><b>Rueda catalina</b> — большое вертикальное зубчатое колесо, закреплённое на главном горизонтальном валу. Его съёмные деревянные зубья передают движение на вертикальную <i>linterna</i>.</p>
+   <div class="spec"><span class="pill">40 зубьев</span><span class="pill">8 husillos</span><span class="pill">Передаточное отношение 5:1</span><br>Для учебной сцены взята схема, описанная для Molino Rucio. Конкретный размер нового зуба задаётся посадочным местом в сцене: универсальные размеры для всех мельниц не предполагаются.</div>
+  </section>
+ </aside>
+</main>
+<script>
+const cv=document.getElementById('game'),c=cv.getContext('2d'),$=id=>document.getElementById(id);
+const W=1672,H=941;
+const steps=['Осмотреть повреждённый зуб','Снять зуб стамеской','Очистить посадочное место','Изготовить новый зуб рубанком','Установить и закрепить','Проверить передачу'];
+const descriptions=[
+'Найди повреждённый деревянный зуб на большом колесе. Нажми на золотую отметку на ободе, чтобы рассмотреть скол.',
+'Выбери стамеску. Подведи её к основанию повреждённого зуба и сделай несколько коротких движений, чтобы освободить посадку. Затем вытащи зуб.',
+'Выбери щётку и води по гнезду. Пыль и щепки будут постепенно исчезать. Очисти всю отмеченную область.',
+'Закрепи заготовку в тисках. Выбери рубанок и проведи им вдоль волокон несколько раз. Снимай стружку, пока профиль не совпадёт с шаблоном.',
+'Перетащи готовый зуб в посадочное гнездо. Если форма не подходит или он повёрнут неверно, колесо не примет деталь. Затем выбери молоток и закрепи зуб ударами.',
+'Нажми «Проверить вращение». Колесо должно передавать движение на linterna. Для этой модели показано соотношение 40:8 — пять оборотов малой передачи на один оборот большого колеса.'
+];
+const S={step:0,tool:'chisel',inspected:false,removed:false,clean:0,clamped:false,plane:0,shavings:[],made:false,installed:false,hits:0,tested:false,drag:null,dragMoved:false,down:null,rotation:0,smallRotation:0,toast:'',toastTime:0};
+const toolDefs=[
+ ['chisel','Стамеска',`<span class="toolpic pic-chisel"></span>`],
+ ['brush','Щётка',`<span class="toolpic pic-brush"></span>`],
+ ['plane','Рубанок',`<span class="toolpic pic-plane"></span>`],
+ ['mallet','Молоток',`<span class="toolpic pic-mallet"></span>`],
+ ['clamp','Тиски',`<svg viewBox="0 0 80 60"><path d="M12 10 L67 10 L67 19 L12 19Z" fill="#81502a" stroke="#3b2415" stroke-width="2"/><path d="M22 19 L22 42 L58 42 L58 19" fill="none" stroke="#4b3020" stroke-width="6"/><path d="M40 42 L40 55 M31 55 L49 55" stroke="#9c6534" stroke-width="4"/><path d="M29 19 L51 19" stroke="#d4a25d" stroke-width="4"/></svg>`],
+ ['template','Шаблон',`<svg viewBox="0 0 80 60"><path d="M16 9 L60 9 L60 49 L16 49Z" fill="#d8b77c" stroke="#4b301b" stroke-width="2"/><path d="M25 39 L25 20 L48 14 L48 39Z" fill="none" stroke="#81512c" stroke-width="2"/><path d="M21 45 L55 45" stroke="#81512c" stroke-width="2"/></svg>`],
+ ['wedge','Клин',`<svg viewBox="0 0 80 60"><path d="M15 43 L54 12 L64 43Z" fill="#c68b4c" stroke="#4b301b" stroke-width="2"/><path d="M22 39 L54 17" stroke="#e6bb7c" stroke-width="3"/></svg>`],
+ ['oil','Маслёнка',`<svg viewBox="0 0 80 60"><path d="M20 21 L54 21 L60 47 L16 47Z" fill="#8d542c" stroke="#3b2415" stroke-width="2"/><path d="M28 21 L28 13 L48 13 L48 21" fill="#c38a4a" stroke="#3b2415" stroke-width="2"/><path d="M54 23 L69 14 L72 18 L60 31" fill="#b8b8a5" stroke="#3b2415" stroke-width="2"/></svg>`]
+];
+const toolHelp={chisel:'Стамеска: освобождает повреждённый зуб в месте соединения.',brush:'Щётка: удаляет пыль и щепки из посадочного гнезда.',plane:'Рубанок: снимает тонкую стружку с деревянной заготовки.',mallet:'Молоток: осаживает и закрепляет установленный зуб.',clamp:'Тиски: удерживают заготовку во время обработки.',template:'Шаблон: проверяет профиль и размер зуба.',wedge:'Клин: фиксирует зуб в посадке.',oil:'Маслёнка: финальный уход за деревянными и металлическими частями.'};
+function setStatus(t){$('status').textContent=t}
+function updateUI(){
+ $('counter').textContent=S.step+' / 6';$('bar').style.width=(S.step/6*100)+'%';
+ $('title').textContent=(S.step+1)+'. '+['Осмотр большого колеса','Снятие повреждённого зуба','Очистка посадочного места','Изготовление нового зуба','Установка и закрепление','Проверка передачи'][Math.min(S.step,5)];
+ $('desc').textContent=descriptions[Math.min(S.step,5)];
+ $('steps').innerHTML=steps.map((x,i)=>`<div class="step ${i===S.step?'active':i<S.step?'done':''}"><em>${i<S.step?'✓':i+1}</em>${x}</div>`).join('');
+ $('tools').innerHTML=toolDefs.map(([id,n,svg])=>`<button class="tool ${S.tool===id?'selected':''}" data-tool="${id}" title="${toolHelp[id]}">${svg}<span>${n}</span></button>`).join('');
+ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{S.tool=b.dataset.tool;updateUI();setStatus(toolHelp[S.tool]);draw()});
+ $('primary').textContent=['Осмотреть зуб','Снять повреждённый зуб','Перейти к очистке','Проверить профиль','Проверить установку','Проверить вращение'][Math.min(S.step,5)];
+ $('primary').disabled=!(S.step===0&&S.inspected||S.step===1&&S.removed||S.step===2&&S.clean>=1||S.step===3&&S.made||S.step===4&&S.installed&&S.hits>=3||S.step===5&&S.tested);
+ $('hint').textContent=['Нажми на отмеченный зуб на колесе.','Выбери стамеску и работай у основания зуба короткими движениями.','Выбери щётку и проведи ею по всей области гнезда.','Сначала зажми заготовку в тисках. Затем обработай её рубанком; шаблон поможет проверить форму.','Перетащи готовый зуб в контур гнезда. Затем выбери молоток и щёлкни по креплению три раза.','Проверь вращение: большая шестерня приводит малую передачу.'][Math.min(S.step,5)];
+}
+function rounded(x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=4;c.stroke()}}
+function woodPiece(x,y,w,h,ang=0,highlight=false){
+ c.save();c.translate(x,y);c.rotate(ang);c.shadowColor='#160b04';c.shadowBlur=10;c.shadowOffsetY=5;
+ c.beginPath();c.moveTo(-w/2,-h/2+5);c.lineTo(w/2-5,-h/2);c.lineTo(w/2,h/2-7);c.lineTo(-w/2+5,h/2);c.closePath();c.fillStyle='#bd8549';c.fill();c.shadowBlur=0;c.strokeStyle='#55351c';c.lineWidth=4;c.stroke();
+ c.strokeStyle='#e6b778';c.lineWidth=3;c.beginPath();c.moveTo(-w/2+9,-h/2+13);c.quadraticCurveTo(0,-h/2+4,w/2-12,-h/2+14);c.stroke();
+ for(let i=0;i<4;i++){c.strokeStyle='rgba(86,48,20,.32)';c.lineWidth=2;c.beginPath();c.moveTo(-w/2+8,-h/2+22+i*12);c.quadraticCurveTo(0,-h/2+15+i*12,w/2-9,-h/2+23+i*12);c.stroke()}
+ if(highlight){c.strokeStyle='#ffe28a';c.lineWidth=7;c.stroke()}
+ c.restore();
+}
+function drawMagnifier(){
+ c.save();c.beginPath();c.arc(1410,210,145,0,Math.PI*2);c.fillStyle='#f3dfb8';c.fill();c.strokeStyle='#f4d18a';c.lineWidth=12;c.stroke();c.beginPath();c.arc(1410,210,128,0,Math.PI*2);c.clip();
+ c.fillStyle='#4b2d18';c.fillRect(1275,75,270,270);
+ // enlarged damaged socket
+ woodPiece(1410,200,105,145,-.12,true);
+ c.fillStyle='#342015';c.fillRect(1350,250,120,50);
+ c.strokeStyle='#e6c078';c.lineWidth=4;c.beginPath();c.moveTo(1340,278);c.lineTo(1480,278);c.stroke();
+ c.restore();
+ c.save();c.strokeStyle='#f7e3b4';c.lineWidth=8;c.beginPath();c.moveTo(1515,315);c.lineTo(1570,370);c.stroke();c.restore();
+}
+function drawGear(){
+ const cx=1010,cy=255,R=245;
+ c.save();c.translate(cx,cy);c.rotate(S.rotation);
+ // spokes/rim
+ c.shadowColor='#160b04';c.shadowBlur=12;
+ c.beginPath();c.arc(0,0,R-22,0,Math.PI*2);c.strokeStyle='#8c5127';c.lineWidth=42;c.stroke();c.shadowBlur=0;
+ c.beginPath();c.arc(0,0,R-22,0,Math.PI*2);c.strokeStyle='#d29a57';c.lineWidth=8;c.stroke();
+ for(let i=0;i<40;i++){let a=i*Math.PI*2/40;let x=Math.cos(a),y=Math.sin(a);
+  c.save();c.translate(x*(R-3),y*(R-3));c.rotate(a+Math.PI/2);
+  c.fillStyle='#c48b4b';c.strokeStyle='#57351d';c.lineWidth=4;c.beginPath();c.moveTo(-17,-34);c.lineTo(17,-34);c.lineTo(15,24);c.lineTo(-15,24);c.closePath();c.fill();c.stroke();
+  c.strokeStyle='#e6b877';c.lineWidth=3;c.beginPath();c.moveTo(-9,-25);c.lineTo(-7,12);c.stroke();
+  c.restore();
+ }
+ // spokes
+ for(let i=0;i<8;i++){let a=i*Math.PI/4;c.save();c.rotate(a);c.fillStyle='#a86c36';c.strokeStyle='#56351e';c.lineWidth=8;c.fillRect(-18,-R+40,36,R-70);c.strokeRect(-18,-R+40,36,R-70);c.restore()}
+ c.beginPath();c.arc(0,0,69,0,Math.PI*2);c.fillStyle='#9b6335';c.fill();c.strokeStyle='#4c2c18';c.lineWidth=9;c.stroke();
+ c.beginPath();c.arc(0,0,38,0,Math.PI*2);c.fillStyle='#4d2e1b';c.fill();c.strokeStyle='#d39a55';c.lineWidth=6;c.stroke();
+ c.restore();
+ // damage overlay at fixed tooth location; cover existing tooth area with dark socket
+ const a=-.28,aa=a+S.rotation,tx=cx+Math.cos(aa)*(R-2),ty=cy+Math.sin(aa)*(R-2);
+ c.save();c.translate(tx,ty);c.rotate(a+Math.PI/2);
+ if(S.installed){
+  c.fillStyle='#c48b4b';c.strokeStyle='#4d2e18';c.lineWidth=4;c.beginPath();c.moveTo(-17,-34);c.lineTo(17,-34);c.lineTo(15,23);c.lineTo(-15,23);c.closePath();c.fill();c.stroke();c.strokeStyle='#e6b877';c.lineWidth=3;c.beginPath();c.moveTo(-8,-24);c.lineTo(-6,13);c.stroke();
+ }else if(!S.removed){
+  c.fillStyle='#3b2415';c.strokeStyle='#f5c55e';c.lineWidth=5;c.beginPath();c.moveTo(-19,-35);c.lineTo(19,-35);c.lineTo(15,21);c.lineTo(-15,21);c.closePath();c.fill();c.stroke();
+  // cracked broken top
+  c.strokeStyle='#dba15a';c.lineWidth=4;c.beginPath();c.moveTo(-18,-24);c.lineTo(-4,-10);c.lineTo(2,-23);c.lineTo(17,-12);c.stroke();
+ }else{
+  c.fillStyle='#27180f';c.strokeStyle='#d9a14e';c.lineWidth=4;c.setLineDash([8,6]);c.strokeRect(-22,-36,44,62);c.setLineDash([]);
+ }
+ c.restore();
+ if(S.step===0&&!S.inspected){c.save();c.strokeStyle='#ffe08b';c.lineWidth=6;c.setLineDash([10,8]);c.beginPath();c.arc(tx,ty,58,0,Math.PI*2);c.stroke();c.setLineDash([]);c.restore()}
+}
+function drawScene(){
+ c.clearRect(0,0,W,H);
+ // gear overlays background wheel; details of linterna and millstones stay in base illustration
+ drawGear();
+ // small rotation cue / transmission shaft
+ c.save();c.translate(720,520);c.rotate(S.smallRotation);c.strokeStyle='#d7a15c';c.lineWidth=10;c.beginPath();c.arc(0,0,53,0,Math.PI*2);c.stroke();for(let i=0;i<8;i++){let a=i*Math.PI/4;c.fillStyle='#d6a060';c.fillRect(Math.cos(a)*53-7,Math.sin(a)*53-10,14,20)}c.restore();
+ // darkened operation work area on workbench
+ rounded(1050,680,555,205,15,'rgba(39,22,12,.73)','#c18a48');
+ c.fillStyle='#f8e4bf';c.font='bold 27px Georgia';c.fillText('РАБОЧЕЕ МЕСТО МАСТЕРА',1080,720);
+ c.fillStyle='#d8b98a';c.font='20px Georgia';c.fillText('Заготовка · тиски · шаблон',1080,752);
+ // clamp and blank
+ if(!S.made&&!S.installed){
+  rounded(1150,770,250,75,8,'#75441f','#3b2415');c.fillStyle='#c28a4c';c.fillRect(1170,770,210,15);
+  woodPiece(1270,786,165,48,0,S.clamped);
+  if(S.clamped){c.fillStyle='#e9c27f';c.font='bold 20px Georgia';c.fillText('ЗАГОТОВКА ЗАКРЕПЛЕНА',1090,865)}
+  else{c.fillStyle='#ffe0a0';c.font='18px Georgia';c.fillText('Выбери тиски и нажми на заготовку',1080,865)}
+ }
+ if(S.planе!==undefined){}
+ // shavings
+ S.shavings.forEach((p,i)=>{c.strokeStyle='#e6b875';c.lineWidth=3;c.beginPath();c.arc(p.x,p.y,p.r,0,Math.PI*1.6);c.stroke()});
+ if(S.made&&!S.installed){woodPiece(1350,790,72,112,0,true);c.fillStyle='#ffe6a5';c.font='bold 18px Georgia';c.fillText('ЗУБ ГОТОВ',1290,875)}
+ if(S.installed){woodPiece(1325,790,62,100,0,true);c.fillStyle='#ffe6a5';c.font='bold 18px Georgia';c.fillText('УСТАНОВЛЕН',1265,875)}
+ if(S.drag){woodPiece(S.drag.x,S.drag.y,65,112,0,true)}
+ if(S.step===0&&S.inspected)drawMagnifier();
+ // removed tooth rests on bench after extraction
+ if(S.removed&&!S.installed&&!S.made){woodPiece(1100,620,64,100,-.25,true);c.fillStyle='#f8e4bf';c.font='18px Georgia';c.fillText('СНЯТЫЙ ЗУБ',1040,690)}
+ // dust in socket; fade as cleaned
+ if(S.removed&&S.clean<1){c.save();c.globalAlpha=1-S.clean;c.fillStyle='#d7ad70';for(let i=0;i<24;i++){let x=970+(i*37%100),y=180+(i*19%100);c.beginPath();c.arc(x,y,4+(i%3),0,Math.PI*2);c.fill()}c.restore()}
+ // process labels
+ const label=S.step===0?'Нажми на повреждённый зуб':S.step===1?'Работай стамеской у основания':S.step===2?'Веди щёткой по гнезду':S.step===3?'Закрепи заготовку и работай рубанком':S.step===4?'Перетащи зуб в отмеченное гнездо':S.step===5?'Проверь вращение передачи':'Ремонт завершён';
+ rounded(35,835,660,66,10,'rgba(45,25,13,.83)','#bd8744');c.fillStyle='#ffebc9';c.font='bold 24px Georgia';c.fillText(label,58,876);
+}
+function draw(){drawScene()}
+function advance(){if(S.step<5){S.step++;updateUI();draw();}}
+function primary(){
+ if(S.step===0&&S.inspected){setStatus('Осмотр завершён. Видно, что зуб расколот у основания и требует замены.');advance()}
+ else if(S.step===1&&S.removed){setStatus('Зуб снят. Теперь очисти посадочное гнездо.');advance()}
+ else if(S.step===2&&S.clean>=1){setStatus('Гнездо очищено. Переходим к изготовлению нового зуба.');advance()}
+ else if(S.step===3&&S.made){setStatus('Профиль проверен шаблоном. Новый зуб готов к установке.');advance()}
+ else if(S.step===4&&S.installed&&S.hits>=3){setStatus('Зуб закреплён. Теперь проверим передачу.');advance()}
+ else if(S.step===5&&S.tested){setStatus('Отлично! Большое колесо приводит linterna. Ремонт завершён.');$('title').textContent='Ремонт завершён';}
+ updateUI();draw();
+}
+$('primary').onclick=primary;
+$('reset').onclick=()=>{Object.assign(S,{step:0,tool:'chisel',inspected:false,removed:false,clean:0,clamped:false,plane:0,shavings:[],made:false,installed:false,hits:0,tested:false,animating:false,drag:null,dragMoved:false,rotation:0,smallRotation:0});setStatus('Начни с осмотра повреждённого зуба на колесе.');updateUI();draw()};
+function inside(x,y,rx,ry,rw,rh){return x>=rx&&x<=rx+rw&&y>=ry&&y<=ry+rh}
+function point(e){let r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+cv.addEventListener('pointerdown',e=>{
+ const p=point(e);S.down=p;cv.setPointerCapture(e.pointerId);
+ if(S.step===0&&p.x>1110&&p.x<1240&&p.y>150&&p.y<330){S.inspected=true;setStatus('Обнаружен скол у основания зуба. Его можно снять и заменить.');updateUI();draw();return}
+ if(S.step===1&&S.tool==='chisel'&&p.x>1150&&p.x<1325&&p.y>120&&p.y<300){S.drag={x:p.x,y:p.y};S.dragMoved=false;return}
+ if(S.step===2&&S.tool==='brush'&&p.x>1130&&p.x<1370&&p.y>110&&p.y<330){S.pointer=p;return}
+ if(S.step===3&&S.tool==='clamp'&&inside(p.x,p.y,1150,755,250,100)){S.clamped=true;setStatus('Тиски зажали заготовку. Теперь выбери рубанок и веди им вдоль волокон.');updateUI();draw();return}
+ if(S.step===3&&S.tool==='plane'&&S.clamped&&p.x>1120&&p.x<1450&&p.y>730&&p.y<870){S.pointer=p;return}
+ if(S.step===3&&S.tool==='template'&&S.plane>=5){S.made=true;setStatus('Шаблон совпал с профилем. Зуб готов к установке.');updateUI();draw();return}
+ if(S.step===4&&S.made&&p.x>1250&&p.x<1450&&p.y>730&&p.y<900){S.drag={x:p.x,y:p.y};return}
+ if(S.step===4&&S.tool==='mallet'&&S.installed&&p.x>1250&&p.x<1450&&p.y>740&&p.y<900){S.hits++;setStatus('Удар '+S.hits+' из 3. Продолжай, удерживая зуб ровно в посадке.');if(S.hits>=3){setStatus('Крепление осажено. Зуб зафиксирован в посадочном месте.')}updateUI();draw();return}
+ if(S.step===5&&p.x>800&&p.x<1300&&p.y>80&&p.y<520){S.tested=true;S.animating=true;setStatus('Передача вращается: большая rueda catalina приводит linterna.');updateUI();draw()}
+});
+cv.addEventListener('pointermove',e=>{
+ const p=point(e);
+ if(S.step===1&&S.drag){if(Math.hypot(p.x-S.drag.x,p.y-S.drag.y)>10)S.dragMoved=true;S.drag.x=p.x;S.drag.y=p.y;draw();return}
+ if(S.step===2&&S.pointer){let dx=p.x-S.pointer.x,dy=p.y-S.pointer.y;S.clean=Math.min(1,S.clean+Math.hypot(dx,dy)/850);S.pointer=p;if(S.clean>=1){setStatus('Гнездо очищено: пыль и щепки удалены. Нажми «Перейти к очистке».')}draw();return}
+ if(S.step===3&&S.pointer&&S.tool==='plane'){let dx=p.x-S.pointer.x,dy=p.y-S.pointer.y;if(Math.hypot(dx,dy)>18){S.plane=Math.min(6,S.plane+1);S.shavings.push({x:p.x,y:p.y,r:4+Math.random()*7});S.pointer=p;if(S.plane>=5){setStatus('Заготовка обработана. Выбери шаблон и проверь профиль.')}draw()}return}
+ if(S.step===4&&S.drag){S.drag.x=p.x;S.drag.y=p.y;draw()}
+});
+cv.addEventListener('pointerup',e=>{
+ const p=point(e);
+ if(S.step===1&&S.drag){S.drag=null;if(S.dragMoved){S.removed=true;setStatus('Повреждённый зуб извлечён из гнезда.');advance()}else{setStatus('Подведи стамеску к основанию и потяни деталь наружу движением мыши.')}draw();return}
+ if(S.step===4&&S.drag){S.drag=null;if(p.x>1190&&p.x<1315&&p.y>125&&p.y<255){S.installed=true;setStatus('Зуб встал в посадочное место. Теперь закрепи его молотком.');S.step=4;updateUI();draw()}else{setStatus('Не попало в гнездо. Попробуй ещё раз: совмести деталь с золотым контуром на колесе.');draw()}return}
+ S.pointer=null;
+});
+function animate(){if(S.animating){S.rotation+=0.012;S.smallRotation-=0.06;draw();}requestAnimationFrame(animate)}
+// initial illustration labels are intentionally subtle; player actions are concentrated on the wheel and bench
+updateUI();draw();animate();
+</script></body></html>
